@@ -19,25 +19,28 @@ function triggerVibration(pattern = 200) {
 let wakeLock = null;
 
 async function keepScreenAwake() {
-  // 1. Silently exit if the browser doesn't support the API
-  if (!('wakeLock' in navigator)) return;
+  // Exit silently if not in a browser or if Wake Lock isn't supported
+  if (typeof navigator === 'undefined' || !('wakeLock' in navigator)) {
+    return;
+  }
 
   try {
     wakeLock = await navigator.wakeLock.request('screen');
   } catch {
-    // 2. Silently ignore rejections (e.g., low battery mode, HTTP instead of HTTPS, or permissions policy)
+    // Silently ignore rejections (e.g., low battery mode, HTTP, permissions)
   }
 }
 
-// Activate on load
-keepScreenAwake();
+// Only run on the client side where `document` exists
+if (typeof document !== 'undefined') {
+  keepScreenAwake();
 
-// Re-activate when returning to the tab
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') {
-    keepScreenAwake();
-  }
-});
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      keepScreenAwake();
+    }
+  });
+}
 
 export function getRandomCoords() {
   const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];

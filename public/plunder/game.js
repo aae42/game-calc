@@ -19,23 +19,20 @@ function triggerVibration(pattern = 200) {
 let wakeLock = null;
 
 async function keepScreenAwake() {
-  if (!('wakeLock' in navigator)) {
-    console.warn('Screen Wake Lock API is not supported in this browser.');
-    return;
-  }
+  // 1. Silently exit if the browser doesn't support the API
+  if (!('wakeLock' in navigator)) return;
 
   try {
     wakeLock = await navigator.wakeLock.request('screen');
-  } catch (err) {
-    // Fails if battery is critically low or OS power-saving mode blocks it
-    console.error(`Wake Lock failed: ${err.name} - ${err.message}`);
+  } catch {
+    // 2. Silently ignore rejections (e.g., low battery mode, HTTP instead of HTTPS, or permissions policy)
   }
 }
 
-// 1. Activate immediately when the page loads
+// Activate on load
 keepScreenAwake();
 
-// 2. Re-activate if the user switches tabs/apps and comes back
+// Re-activate when returning to the tab
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     keepScreenAwake();

@@ -15,5 +15,6 @@ export function getRandomCoords() {
 export function spin() {
   const coords = getRandomCoords();
   console.log(coords);
+  navigator.vibrate(200);
   document.getElementById("spinOutput").innerHTML = coords.letter + " • " + coords.number;
 }

@@ -16,6 +16,32 @@ function triggerVibration(pattern = 200) {
   return false;
 }
 
+let wakeLock = null;
+
+async function keepScreenAwake() {
+  if (!('wakeLock' in navigator)) {
+    console.warn('Screen Wake Lock API is not supported in this browser.');
+    return;
+  }
+
+  try {
+    wakeLock = await navigator.wakeLock.request('screen');
+  } catch (err) {
+    // Fails if battery is critically low or OS power-saving mode blocks it
+    console.error(`Wake Lock failed: ${err.name} - ${err.message}`);
+  }
+}
+
+// 1. Activate immediately when the page loads
+keepScreenAwake();
+
+// 2. Re-activate if the user switches tabs/apps and comes back
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    keepScreenAwake();
+  }
+});
+
 export function getRandomCoords() {
   const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
   const letters = 'ABCDEFGHIJKL'.split('');
